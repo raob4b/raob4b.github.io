@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Happy Birthday DEVIPAL 🎂</title>
+  <title>Rao Sahab</title>
   <style>
     body {
       margin: 0;
@@ -16,68 +16,40 @@
       color: #fff;
       font-family: Arial, sans-serif;
       text-align: center;
-      overflow: hidden;
-      padding: 20px;
+      padding: 30px 20px;
     }
-    h1 { font-size: 2.4rem; margin: 10px 0; animation: pop 1s ease; }
-    .name { color: #fbbf24; }
-    .cake { font-size: 5rem; }
-    button {
-      margin-top: 20px;
-      padding: 14px 30px;
-      font-size: 1.1rem;
-      border: none;
-      border-radius: 30px;
+    h1 {
+      font-size: 2.3rem;
+      color: #fbbf24;
+      margin: 10px 0;
+      animation: pop 1s ease;
+    }
+    p { color: #ddd6fe; max-width: 380px; line-height: 1.6; }
+    .btn {
+      display: block;
+      width: 100%;
+      max-width: 300px;
+      margin: 10px 0;
+      padding: 14px;
       background: #fbbf24;
       color: #1e1b4b;
+      border-radius: 25px;
+      text-decoration: none;
       font-weight: bold;
+      font-size: 1.05rem;
     }
-    #wish {
-      max-width: 380px;
-      margin-top: 25px;
-      font-size: 1.2rem;
-      line-height: 1.7;
-      opacity: 0;
-      transition: opacity 1.5s;
-    }
-    #wish.show { opacity: 1; }
-    .confetti {
-      position: fixed;
-      top: -20px;
-      font-size: 1.6rem;
-      animation: fall linear forwards;
-    }
-    @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
     @keyframes pop {
-      from { opacity: 0; transform: scale(0.6); }
+      from { opacity: 0; transform: scale(0.7); }
       to { opacity: 1; transform: scale(1); }
     }
   </style>
 </head>
 <body>
-  <div class="cake">🎂</div>
-  <h1>Happy Birthday<br><span class="name">DEVIPAL</span>!</h1>
-  <button onclick="celebrate()">Surprise kholo 🎁</button>
-  <p id="wish">
-    Tumhari zindagi mein hamesha khushiyan, hasi aur sapne poore hone ka sukoon rahe.
-    Aaj ka din tumhare liye sabse special ho! 🥳
-    <br><br>- Rao ❤️
-  </p>
+  <div style="font-size:4rem">🎁</div>
+  <h1>Lo aa gye Rao sahab 😎</h1>
+  <p>Kisi apne ke liye ek special surprise banao aur link ya QR se bhejo.</p>
 
-  <script>
-    function celebrate() {
-      document.getElementById("wish").classList.add("show");
-      const items = ["🎉", "🎈", "✨", "🎊", "🎂"];
-      for (let i = 0; i < 40; i++) {
-        const c = document.createElement("div");
-        c.className = "confetti";
-        c.textContent = items[Math.floor(Math.random() * items.length)];
-        c.style.left = Math.random() * 100 + "vw";
-        c.style.animationDuration = 2 + Math.random() * 3 + "s";
-        document.body.appendChild(c);
-        setTimeout(() => c.remove(), 5500);
-      }
-    }
-  </script>
+  <a class="btn" href="surprise.html">🎂 Birthday Surprise banao</a>
+  <a class="btn" href="card.html">💌 Card banao (QR ke saath)</a>
 </body>
 </html>
