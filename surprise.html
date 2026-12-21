@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Birthday Surprise 🎂</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#fff4ec;color:#5b1a2a;font-family:Georgia,serif;text-align:center;padding:40px 20px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-x:hidden}
+.box{width:100%;max-width:380px}
+h1,h2{color:#b4243f;font-style:italic;margin:8px 0}
+p{line-height:1.6}
+.hidden{display:none!important}
+input[type=text],textarea{width:100%;padding:12px;margin:6px 0;font-size:1rem;border:2px solid #e8a3b0;border-radius:12px;background:#fff;font-family:inherit}
+textarea{height:100px}
+button.go{margin-top:18px;padding:13px 30px;font-size:1.05rem;border:0;border-radius:25px;background:#e07a8c;color:#fff;font-family:inherit;box-shadow:0 4px 0 #b4243f}
+button.go:disabled{opacity:.4}
+.small{font-size:.8rem;color:#9a5566}
+.dots{position:fixed;top:12px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#f0c4cc}
+.dots i.on{background:#b4243f}
+.big{font-size:4.5rem}
+.row{display:flex;justify-content:center;gap:18px;font-size:2.2rem;min-height:50px}
+.row span{cursor:pointer}
+input[type=range]{width:100%;margin-top:14px}
+.bl{font-size:3.4rem;background:none;border:0;animation:fl 3s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-12px)}}
+#words{font-size:1.5rem;color:#b4243f;font-style:italic;min-height:40px;margin:10px 0}
+.gr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.cd{height:64px;font-size:1.8rem;border:0;border-radius:10px;background:#f4c9a8}
+.pol{background:#fff;padding:10px 10px 28px;box-shadow:0 4px 14px #0003;transform:rotate(-3deg);display:inline-block;animation:pp 1s}
+.pol img{width:200px;height:200px;object-fit:cover;display:block}
+@keyframes pp{from{opacity:0;transform:translateY(-30px) rotate(-3deg)}}
+.env{background:#fff;border-radius:12px;padding:18px;box-shadow:0 4px 14px #0002;white-space:pre-line;line-height:1.7}
+.sw{position:relative;width:260px;height:260px;margin:12px auto}
+.sw>div,.sw canvas{position:absolute;inset:0;width:260px;height:260px;border-radius:14px}
+.sw>div{background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:1.4rem;padding:10px}
+.sw img{width:100%;height:100%;object-fit:cover}
+.sw canvas{touch-action:none;transition:opacity 1s}
+.name{color:#b4243f}
+.fall{position:fixed;top:-20px;font-size:1.6rem;animation:fa linear forwards;pointer-events:none}
+@keyframes fa{to{transform:translateY(110vh) rotate(360deg)}}
+#linkBox{word-break:break-all;font-size:.75rem;background:#0001;padding:10px;border-radius:10px}
+#qr{background:#fff;padding:12px;display:inline-block;border-radius:12px}
+</style>
+</head>
+<body>
+
+<!-- BANANE WALA -->
+<div id="maker" class="box hidden">
+  <div class="big">🎁</div>
+  <h2>Birthday surprise banao</h2>
+  <input type="text" id="fN" placeholder="Jiska birthday hai uska naam" maxlength="30">
+  <input type="text" id="fF" placeholder="Tumhara naam" maxlength="30">
+  <textarea id="fL" placeholder="Letter likho (250 akshar tak)" maxlength="250"></textarea>
+  <input type="text" id="fP" placeholder="Photo ka link (https://...)">
+  <p class="small">Photo imgbb.com ya postimages.org pe upload karke "direct link" paste karo.</p>
+  <button class="go" onclick="mk()">Link + QR banao</button>
+  <div id="out" class="hidden">
+    <p id="linkBox"></p>
+    <div id="qr"></div><br>
+    <button class="go" onclick="navigator.clipboard.writeText(L).then(()=>alert('Copy ho gaya'))">Copy</button>
+    <button class="go" onclick="window.open('https://wa.me/?text='+encodeURIComponent('🎂 Tumhare liye surprise: '+L))">WhatsApp</button>
+    <button class="go" onclick="window.open(L)">Dekho</button>
+  </div>
+</div>
+
+<!-- SURPRISE DEKHNE WALA -->
+<div id="dots" class="dots"></div>
+<div id="viewer" class="box hidden">
+  <div id="stage"></div>
+  <button id="nx" class="go" onclick="next()">Continue →</button>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let L="",D={},cur=0;
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const dec=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return JSON.parse(decodeURIComponent(escape(atob(s))))};
+
+function mk(){
+  const n=$("fN").value.trim(),f=$("fF").value.trim(),l=$("fL").value.trim(),p=$("fP").value.trim();
+  if(!n){alert("Naam likho");return}
+  if(p&&!p.startsWith("https://")){alert("Photo link https:// se shuru ho");return}
+  L=location.origin+location.pathname+"?d="+enc({n:n,f:f,l:l,p:p});
+  if(L.length>1100){alert("Letter ya photo link chhota karo");return}
+  $("qr").innerHTML="";
+  new QRCode($("qr"),{text:L,width:200,height:200,correctLevel:QRCode.CorrectLevel.L});
+  $("linkBox").textContent=L;
+  $("out").classList.remove("hidden");
+}
+
+function confetti(){
+  const it=["🎉","🎈","✨","🎊","🎂","💖"];
+  for(let i=0;i<45;i++){
+    const c=document.createElement("div");c.className="fall";
+    c.textContent=it[Math.floor(Math.random()*it.length)];
+    c.style.left=Math.random()*100+"vw";
+    c.style.animationDuration=2+Math.random()*3+"s";
+    document.body.appendChild(c);setTimeout(()=>c.remove(),5500);
+  }
+}
+function photo(el){
+  if(D.p&&D.p.startsWith("https://")){const i=document.createElement("img");i.src=D.p;el.appendChild(i)}
+  else el.textContent="🎁 Surprise!";
+}
+
+const S=[
+{ // 1 CAKE
+h:`<h2>It's Your Surprise!</h2><p id="hint">Candles pe tap karke phoonk maaro 🕯️</p><div class="row" id="cd"></div><div class="big" id="ck">🎂</div><input type="range" id="kn" class="hidden" min="0" max="100" value="0">`,
+i(){let out=0;
+  for(let k=0;k<3;k++){const s=document.createElement("span");s.textContent="🕯️";
+    s.onclick=()=>{if(s.dataset.o)return;s.dataset.o=1;s.textContent="💨";out++;
+      if(out==3){$("hint").textContent="Ab slider kheench ke cake kaato 🔪";$("kn").classList.remove("hidden")}};
+    $("cd").appendChild(s)}
+  $("kn").oninput=e=>{if(e.target.value>=95){$("ck").textContent="🍰 🍰";$("hint").textContent="Cake kat gaya! 🥳";e.target.classList.add("hidden");confetti();ready()}};
+}},
+{ // 2 BALLOONS
+h:`<h2>Pop the Balloons!</h2><p>Saare balloons phodo, message khulega 🎈</p><div id="words"></div><div id="bs"></div>`,
+i(){const w=["Tum","bahut","special","ho,",D.n];let left=w.length;
+  w.forEach((t,k)=>{const b=document.createElement("button");b.className="bl";b.textContent="🎈";
+    b.style.filter="hue-rotate("+k*65+"deg)";b.style.animationDelay=k*.3+"s";
+    b.onclick=()=>{b.remove();const s=document.createElement("span");s.textContent=t+" ";$("words").appendChild(s);if(--left==0){confetti();ready()}};
+    $("bs").appendChild(b)});
+}},
+{ // 3 CAMERA
+h:`<h2>Ek yaad sirf tumhare liye</h2><p>Camera pe tap karo 📷</p><div class="big" id="cam">📷</div><div id="pol" class="hidden pol"><div id="ph"></div></div>`,
+i(){$("cam").onclick=()=>{$("cam").onclick=null;$("pol").classList.remove("hidden");photo($("ph"));setTimeout(ready,1200)}}},
+{ // 4 MEMORY
+h:`<h2>Flip and Match</h2><p>Saare 6 pairs milao 🧠</p><div class="gr" id="gr"></div>`,
+i(){const em=["🎈","🎁","🎂","🌸","⭐","💖"],a=[...em,...em].sort(()=>Math.random()-.5);
+  let op=[],lock=false,done=0;
+  a.forEach(v=>{const b=document.createElement("button");b.className="cd";b.textContent="?";
+    b.onclick=()=>{if(lock||b.dataset.f)return;b.textContent=v;b.dataset.f=1;op.push(b);
+      if(op.length==2){lock=true;const[x,y]=op;
+        if(x.textContent==y.textContent){done++;op=[];lock=false;if(done==6)ready()}
+        else setTimeout(()=>{[x,y].forEach(z=>{z.textContent="?";delete z.dataset.f});op=[];lock=false},700)}};
+    $("gr").appendChild(b)});
+}},
+{ // 5 LETTER
+h:`<h2>A Little Letter For You</h2><p>Envelope pe tap karo</p><div class="big" id="ev">💌</div><div id="lt" class="env hidden"></div>`,
+i(){$("ev").onclick=()=>{$("ev").classList.add("hidden");const t=$("lt");t.classList.remove("hidden");
+  t.textContent=(D.l||"Tum meri zindagi ka sabse khoobsurat hissa ho. Ye din tumhare liye bahut special ho!")+(D.f?"\n\n- "+D.f+" ❤️":"");ready()}}},
+{ // 6 SCRATCH
+h:`<h2>Scratch Card</h2><p>Scratch karo aur dekho kya hai 🎁</p><div class="sw"><div id="under"></div><canvas id="sc" width="260" height="260"></canvas></div>`,
+i(){photo($("under"));const c=$("sc"),x=c.getContext("2d");
+  x.fillStyle="#e07a8c";x.fillRect(0,0,260,260);x.fillStyle="#fff";x.font="20px Georgia";x.fillText("Scratch karo 👆",52,135);
+  let dn=false;
+  const dr=e=>{if(!dn)return;const r=c.getBoundingClientRect();
+    x.globalCompositeOperation="destination-out";x.beginPath();
+    x.arc((e.clientX-r.left)*260/r.width,(e.clientY-r.top)*260/r.height,20,0,7);x.fill()};
+  const chk=()=>{dn=false;const d=x.getImageData(0,0,260,260).data;let n=0,t=0;
+    for(let k=3;k<d.length;k+=160){t++;if(d[k]===0)n++}
+    if(n/t>.5){c.style.opacity=0;c.style.pointerEvents="none";confetti();ready()}};
+  c.onpointerdown=e=>{dn=true;dr(e)};c.onpointermove=dr;c.onpointerup=chk;c.onpointerleave=chk;
+}},
+{ // 7 FINAL
+h:`<div class="big">🎂</div><h1>Happy Birthday<br><span class="name" id="fn"></span>!</h1><p id="ff"></p>`,
+i(){$("fn").textContent=D.n;$("ff").textContent=D.f?"Se, "+D.f+" ❤️":"";confetti();setInterval(confetti,4000)}}
+];
+
+function render(i){cur=i;$("stage").innerHTML=S[i].h;
+  $("dots").innerHTML=S.map((_,k)=>'<i class="'+(k<=i?"on":"")+'"></i>').join("");
+  $("nx").disabled=true;$("nx").classList.toggle("hidden",i==S.length-1);S[i].i()}
+function ready(){$("nx").disabled=false}
+function next(){render(cur+1)}
+
+const d=new URLSearchParams(location.search).get("d");
+if(d){try{D=dec(d);document.title="Happy Birthday "+D.n+" 🎂";$("viewer").classList.remove("hidden");render(0)}
+  catch(e){$("maker").classList.remove("hidden")}}
+else $("maker").classList.remove("hidden");
+</script>
+</body>
+</html>
